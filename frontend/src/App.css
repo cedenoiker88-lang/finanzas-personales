@@ -1,0 +1,201 @@
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: #0f172a;
+  color: #f8fafc;
+  margin: 0;
+  padding: 20px;
+}
+
+.contenedor {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+  color: #38bdf8;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-top: 20px;
+  color: #cbd5e1;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 6px;
+}
+
+.tarjeta {
+  background-color: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #334155;
+}
+
+.fila {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-size: 0.95rem;
+}
+
+.monto-previo {
+  min-width: 80px;
+  text-align: right;
+  font-weight: bold;
+  color: #34d399;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+
+.btn-secundario {
+  background-color: #334155;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+}
+
+.btn-principal {
+  width: 100%;
+  background-color: #0284c7;
+  color: white;
+  font-size: 1rem;
+  margin-top: 15px;
+  padding: 12px;
+}
+
+.btn-principal:hover {
+  background-color: #0369a1;
+}
+
+.resumen-vivo {
+  background-color: #0f172a;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 20px;
+  border-left: 4px solid #38bdf8;
+}
+
+.resumen-vivo p {
+  margin: 6px 0;
+}
+
+.libre {
+  color: #34d399;
+  font-size: 1.1rem;
+}
+.cabecera-tarjeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-editar {
+  background-color: #f59e0b;
+  color: #0f172a;
+  font-size: 0.85rem;
+}
+
+.btn-borrar {
+  background-color: #ef4444;
+  color: white;
+  font-size: 0.85rem;
+}
+
+.btn-eliminar-fila {
+  background-color: #334155;
+  color: #f87171;
+  padding: 10px 12px;
+}
+
+.btn-cancelar {
+  width: 100%;
+  background-color: #475569;
+  color: white;
+  margin-top: 8px;
+}
+.caja-saldo-real {
+  background-color: #0f172a;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin: 12px 0;
+  border-left: 4px solid #34d399;
+}
+
+.caja-saldo-real p {
+  margin: 4px 0;
+}
+
+.alerta-roja {
+  color: #f87171;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.seccion-gastos-diarios {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #334155;
+}
+
+.seccion-gastos-diarios h4 {
+  margin: 0 0 10px 0;
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+.btn-agregar-gasto {
+  background-color: #10b981;
+  color: #0f172a;
+  font-size: 1.1rem;
+  padding: 10px 16px;
+}
+
+.lista-gastos-variables {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+}
+
+.lista-gastos-variables li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #0f172a;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.btn-mini-borrar {
+  background: none;
+  color: #f87171;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+}
