@@ -18,16 +18,15 @@ function App() {
     { categoria: 'Ahorro libre / Metas', porcentaje: 15 }
   ]);
 
-  // Estado para los inputs rápidos de gastos variables por cada tarjeta de mes
   const [nuevosGastos, setNuevosGastos] = useState({});
 
-  const API_URL = 'http://localhost:4000/api/presupuestos';
+  const API_URL = import.meta.env.VITE_API_URL || 'https://finanzas-personales-backend-ten.vercel.app/api/presupuestos';
 
   const cargarPresupuestos = async () => {
     try {
       const res = await fetch(API_URL);
       const data = await res.json();
-      setPresupuestos(data);
+      setPresupuestos(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error al cargar:', error);
     }
@@ -80,8 +79,8 @@ function App() {
     setEditandoId(p._id);
     setMes(p.mes);
     setSaldoMensual(p.saldoMensual);
-    setGastosFijos(p.gastosFijos.map((g) => ({ nombre: g.nombre, monto: g.monto })));
-    setAhorros(p.ahorros.map((a) => ({ categoria: a.categoria, porcentaje: a.porcentaje })));
+    setGastosFijos((p.gastosFijos || []).map((g) => ({ nombre: g.nombre, monto: g.monto })));
+    setAhorros((p.ahorros || []).map((a) => ({ categoria: a.categoria, porcentaje: a.porcentaje })));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -114,7 +113,7 @@ function App() {
       });
 
       if (res.ok) {
-        cargarPresupuestos();
+        await cargarPresupuestos();
         limpiarFormulario();
         alert(editandoId ? '✅ Registro actualizado' : '✅ Presupuesto guardado');
       }
@@ -129,14 +128,13 @@ function App() {
       const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
       if (res.ok) {
         if (editandoId === id) limpiarFormulario();
-        cargarPresupuestos();
+        await cargarPresupuestos();
       }
     } catch (error) {
       console.error('Error al eliminar:', error);
     }
   };
 
-  // Funciones para gastos variables diarios
   const manejarInputGastoVariable = (presupuestoId, campo, valor) => {
     setNuevosGastos({
       ...nuevosGastos,
@@ -170,7 +168,7 @@ function App() {
           ...nuevosGastos,
           [presupuestoId]: { descripcion: '', monto: '' }
         });
-        cargarPresupuestos();
+        await cargarPresupuestos();
       }
     } catch (error) {
       console.error('Error al registrar gasto:', error);
@@ -182,7 +180,7 @@ function App() {
       const res = await fetch(`${API_URL}/${presupuestoId}/gastos-variables/${gastoId}`, {
         method: 'DELETE'
       });
-      if (res.ok) cargarPresupuestos();
+      if (res.ok) await cargarPresupuestos();
     } catch (error) {
       console.error('Error al eliminar gasto:', error);
     }
@@ -281,12 +279,13 @@ function App() {
       <div className="historial">
         {presupuestos.map((p) => {
           const inputActual = nuevosGastos[p._id] || { descripcion: '', monto: '' };
-          const enNegativo = p.resumen.saldoRestanteReal < 0;
+          const resumen = p.resumen || {};
+          const enNegativo = Number(resumen.saldoRestanteReal || 0) < 0;
 
           return (
             <div className="tarjeta" key={p._id}>
               <div className="cabecera-tarjeta">
-                <h3>{p.mes} — Ingreso: ${p.saldoMensual.toFixed(2)}</h3>
+                <h3>{p.mes} — Ingreso: ${Number(p.saldoMensual || 0).toFixed(2)}</h3>
                 <div className="acciones">
                   <button className="btn-editar" onClick={() => iniciarEdicion(p)}>Editar</button>
                   <button className="btn-borrar" onClick={() => eliminarPresupuesto(p._id)}>Eliminar</button>
@@ -294,21 +293,21 @@ function App() {
               </div>
 
               <p>
-                <strong>Gastos fijos:</strong> ${p.resumen.totalGastosFijos.toFixed(2)} |{' '}
-                <strong>Ahorrado:</strong> ${p.resumen.totalAhorrado.toFixed(2)}
+                <strong>Gastos fijos:</strong> ${Number(resumen.totalGastosFijos || 0).toFixed(2)} |{' '}
+                <strong>Ahorrado:</strong> ${Number(resumen.totalAhorrado || 0).toFixed(2)}
               </p>
 
               <ul>
-                {p.resumen.repartoAhorros.map((a, idx) => (
-                  <li key={idx}>{a.categoria} ({a.porcentaje}%): <strong>${a.montoAsignado.toFixed(2)}</strong></li>
+                {(resumen.repartoAhorros || []).map((a, idx) => (
+                  <li key={idx}>{a.categoria} ({a.porcentaje}%): <strong>${Number(a.montoAsignado || 0).toFixed(2)}</strong></li>
                 ))}
               </ul>
 
               <div className="caja-saldo-real">
-                <p>Libre inicial: <strong>${p.resumen.libreInicial.toFixed(2)}</strong></p>
-                <p>Gastado en el mes: <strong>-${p.resumen.totalGastosVariables.toFixed(2)}</strong></p>
+                <p>Libre inicial: <strong>${Number(resumen.libreInicial || 0).toFixed(2)}</strong></p>
+                <p>Gastado en el mes: <strong>-${Number(resumen.totalGastosVariables || 0).toFixed(2)}</strong></p>
                 <p className={enNegativo ? 'alerta-roja' : 'libre'}>
-                  Te queda en el bolsillo: ${p.resumen.saldoRestanteReal.toFixed(2)}
+                  Te queda en el bolsillo: ${Number(resumen.saldoRestanteReal || 0).toFixed(2)}
                 </p>
               </div>
 
@@ -335,7 +334,7 @@ function App() {
                   <ul className="lista-gastos-variables">
                     {p.gastosVariables.map((gv) => (
                       <li key={gv._id}>
-                        <span>{gv.descripcion} — <strong>${gv.monto.toFixed(2)}</strong></span>
+                        <span>{gv.descripcion} — <strong>${Number(gv.monto || 0).toFixed(2)}</strong></span>
                         <button
                           type="button"
                           className="btn-mini-borrar"
