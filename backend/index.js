@@ -8,9 +8,27 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ Conectado a MongoDB'))
-  .catch((err) => console.error('❌ Error de conexión:', err));
+let conexionCacheada = null;
+
+const conectarDB = async () => {
+  if (mongoose.connection.readyState === 1) return;
+  if (!conexionCacheada) {
+    conexionCacheada = mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000,
+    });
+  }
+  await conexionCacheada;
+};
+
+app.use(async (req, res, next) => {
+  try {
+    await conectarDB();
+    next();
+  } catch (err) {
+    conexionCacheada = null;
+    res.status(500).json({ error: 'Error conectando a MongoDB', detalle: err.message });
+  }
+});
 
 // GET: Obtener todos los presupuestos con cálculos completos
 app.get('/api/presupuestos', async (req, res) => {
@@ -119,6 +137,7 @@ app.delete('/api/presupuestos/:id/gastos-variables/:gastoId', async (req, res) =
     res.status(400).json({ error: error.message });
   }
 });
+
 if (process.env.NODE_ENV !== 'production') {
   const PORT = process.env.PORT || 4000;
   app.listen(PORT, () => console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`));
